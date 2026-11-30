@@ -3,6 +3,7 @@ import { generateCommerceId, mapMembershipApplication } from '@/lib/commerce/map
 import { LOAN_DOC_REQUIRED_KINDS } from '@/lib/loan-documents/constants';
 import { mapLoanDocumentPublic } from '@/lib/loan-documents/storage';
 import {
+  getGrossLoanCap,
   getMaxLoanMonths,
   isAllowedLoanRequestTerm,
   membershipTierLabel,
@@ -35,6 +36,13 @@ export async function POST(request: Request) {
 
   const plans = await loadMembershipPlansFromDb();
   const tier = parseMembershipTier(body.tier ?? body.loanTier);
+  const grossCap = getGrossLoanCap(tier, plans);
+  if (grossCap > 0 && loanAmount > grossCap) {
+    return jsonError(
+      `مبلغ وام از سقف طرح ${membershipTierLabel(tier)} (${grossCap.toLocaleString('fa-IR')} تومان) بیشتر است.`,
+      400,
+    );
+  }
   const loanMonths = Number(body.loanMonths ?? body.months);
 
   const membershipGate = await requirePaidMembershipForLoan(phone, tier);

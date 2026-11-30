@@ -672,7 +672,9 @@ export default function AdminMembershipsPage() {
                   />
                 </div>
                 <div>
-                  <p className="mb-1 text-xs font-bold text-slate-500">سقف وام (تومان)</p>
+                  <p className="mb-1 text-xs font-bold text-slate-500">
+                    سقف مانده وام پس از پیش‌پرداخت (تومان)
+                  </p>
                   <FormInput
                     type="number"
                     min={0}

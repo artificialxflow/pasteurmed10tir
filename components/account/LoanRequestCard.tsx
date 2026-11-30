@@ -290,11 +290,15 @@ export function LoanRequestCard({
           <FormInput
             type="number"
             min={1000000}
+            max={loanPreview.limit || undefined}
             step={1000000}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             required
           />
+          <p className="mt-1 text-[11px] text-slate-500">
+            سقف {formatToman(loanPreview.limit)} — مانده حداکثر {formatToman(loanPreview.financedCap)}
+          </p>
         </div>
         <div>
           <FormLabel>مدت بازپرداخت</FormLabel>

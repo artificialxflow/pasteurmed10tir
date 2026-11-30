@@ -18,10 +18,18 @@ assert(
   '۱۰۰M / ۱۲ماه → عادی + VIP + اکوپلاس',
 );
 
-const highAmount = resolveAllowedTiersForLoan({ amount: 400_000_000, months: 12 });
+const withinRegularGross = resolveAllowedTiersForLoan({ amount: 400_000_000, months: 12 });
+assert(
+  withinRegularGross.includes('regular') &&
+    withinRegularGross.includes('vip') &&
+    withinRegularGross.includes('eco-plus'),
+  '۴۰۰M / ۱۲ماه → عادی + VIP + اکوپلاس (زیر سقف ناخالص عادی)',
+);
+
+const highAmount = resolveAllowedTiersForLoan({ amount: 450_000_000, months: 12 });
 assert(
   highAmount.length === 1 && highAmount[0] === 'vip',
-  '۴۰۰M / ۱۲ماه → فقط VIP',
+  '۴۵۰M / ۱۲ماه → فقط VIP',
 );
 
 const longTerm = resolveAllowedTiersForLoan({ amount: 100_000_000, months: 24 });
@@ -35,8 +43,12 @@ assert(
   'اکوپلاس مجاز در محدوده عادی',
 );
 assert(
-  !isTierAllowedForLoan('eco-plus', 400_000_000, 12),
-  'اکوپلاس نامجاز بالای سقف عادی',
+  isTierAllowedForLoan('eco-plus', 400_000_000, 12),
+  'اکوپلاس مجاز زیر سقف ناخالص عادی',
+);
+assert(
+  !isTierAllowedForLoan('eco-plus', 450_000_000, 12),
+  'اکوپلاس نامجاز بالای سقف ناخالص عادی',
 );
 
 if (process.exitCode !== 1) {

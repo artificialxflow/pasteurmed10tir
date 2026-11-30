@@ -1,14 +1,13 @@
 import type { Membership } from '@/lib/data';
 import {
-  getLoanPlan,
+  getGrossLoanCap,
   getMaxLoanMonths,
   parseMembershipTier,
   type MembershipTier,
 } from '@/lib/membership';
 
 export function regularLoanCap(plans?: Membership[]): number {
-  const plan = getLoanPlan('regular', plans);
-  return Number(plan?.loanLimit || 303_000_000);
+  return getGrossLoanCap('regular', plans);
 }
 
 /** کارفرما 35/06: سقف و مدت عادی → هر دو tier؛ بالاتر → فقط VIP */

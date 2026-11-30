@@ -15,6 +15,7 @@ import {
   calculateLoan,
   formatRial,
   formatToman,
+  getGrossLoanCap,
   formatMembershipRegularPerPerson,
   getDurationOptions,
   getDurationOptionsForTier,
@@ -574,7 +575,8 @@ export function MembershipPage({ basePath }: { basePath: DentalBasePath }) {
                     : "border-cyan-100 bg-cyan-50 text-cyan-700",
               )}
             >
-              بازپرداخت وام درمانی: {m.loanTermLabel} — سقف {formatToman(m.loanLimit)}
+              بازپرداخت وام درمانی: {m.loanTermLabel} — سقف{" "}
+              {formatToman(getGrossLoanCap(m.id as MembershipTier, membershipPlans))}
             </p>
             <p
               className={cn(
@@ -743,7 +745,7 @@ export function MembershipPage({ basePath }: { basePath: DentalBasePath }) {
           )}
         >
           <div className="rounded-2xl border border-cyan-100 bg-cyan-50 p-4">
-            <p className="text-xs text-slate-500">سقف وام {loanResult.plan.name}</p>
+            <p className="text-xs text-slate-500">سقف مبلغ وام (کل) — {loanResult.plan.name}</p>
             <p className="mt-1 font-extrabold text-cyan-800">{formatToman(loanResult.limit)}</p>
           </div>
           <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4">

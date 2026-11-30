@@ -132,6 +132,23 @@ export function computeFinancedAmount(loanAmount: number, downPaymentAmount: num
   return Math.max(0, loanAmount - downPaymentAmount);
 }
 
+/** سقف مانده وام (پس از پیش‌پرداخت) — مقدار ذخیره‌شده در `loanLimit`. */
+export function getFinancedLoanCap(tier: MembershipTier, plans?: Membership[]): number {
+  const plan = getLoanPlan(tier, plans);
+  return Math.max(0, Number(plan?.loanLimit || 0));
+}
+
+/** سقف مبلغ کل وام (ناخالص) بر اساس مانده و درصد پیش‌پرداخت — updates/36/01 */
+export function getGrossLoanCap(tier: MembershipTier, plans?: Membership[]): number {
+  const financed = getFinancedLoanCap(tier, plans);
+  if (financed <= 0) return 0;
+  const dp = getDownPaymentPercent(tier, plans);
+  if (dp <= 0) return financed;
+  if (tier === 'regular' && financed === 303_000_000) return 432_858_000;
+  if (tier === 'vip' && financed === 606_000_000) return 757_500_000;
+  return Math.ceil(financed / (1 - dp / 100));
+}
+
 /** Short bridge terms for small remaining balances — no interest. */
 export const ZERO_INTEREST_LOAN_MONTHS = [1, 2, 3] as const;
 
@@ -183,9 +200,10 @@ export function getLoanRequestTermOptionsForTier(
   const max = getMaxLoanMonths(tier, plans);
   const options = LOAN_REQUEST_TERM_OPTIONS.filter((option) => option.months <= max);
   if (tier === 'eco-plus') {
-    return options
-      .filter((o) => o.months === 18)
-      .map((o) => ({ months: o.months, interestRate: ECO_PLUS_ANNUAL_INTEREST }));
+    return options.map((o) => ({
+      months: o.months,
+      interestRate: isZeroInterestLoanTerm(o.months) ? 0 : ECO_PLUS_ANNUAL_INTEREST,
+    }));
   }
   return options;
 }
@@ -262,18 +280,21 @@ export function calculateLoan({
   plans?: Membership[];
 }) {
   const plan = getLoanPlan(tier, plans);
-  const limit = Number(plan?.loanLimit || 0);
-  const validAmount = Math.min(Math.max(0, Number(amount || 0)), limit);
+  const financedCap = getFinancedLoanCap(tier, plans);
+  const grossCap = getGrossLoanCap(tier, plans);
+  const validAmount = Math.min(Math.max(0, Number(amount || 0)), grossCap);
   let term = clampLoanMonths(months, 12);
   term = Math.min(term, getMaxLoanMonths(tier, plans));
   const downPaymentPercent = getDownPaymentPercent(tier, plans);
   const downPaymentAmount = computeDownPayment(validAmount, downPaymentPercent);
-  const remaining = computeFinancedAmount(validAmount, downPaymentAmount);
+  let remaining = computeFinancedAmount(validAmount, downPaymentAmount);
+  if (financedCap > 0) remaining = Math.min(remaining, financedCap);
   const totalRepayment = computeLoanRepaymentTotal(remaining, term, tier);
   const installment = Math.ceil(totalRepayment / term);
   return {
     plan,
-    limit,
+    limit: grossCap,
+    financedCap,
     validAmount,
     downPaymentPercent,
     downPaymentAmount,
