@@ -13,6 +13,7 @@ import type {
 } from '@prisma/client';
 import { completeMonthsOverdue, overduePenaltyToman } from '@/lib/commerce/overdue-penalty';
 import type { WalletKind } from '@/lib/wallet';
+import { extractCreditScoreInfo } from '@/lib/zohal/credit-grade';
 import { buildZohalCreditSummary } from '@/lib/zohal/run-credit-check';
 
 export function generateCommerceId(): string {
@@ -58,11 +59,18 @@ export function mapMembershipApplication(row: MembershipApplication) {
 
   const payload = row.zohalPayload;
   let zohalSummary: string | undefined;
+  let zohalGrade: string | null | undefined;
+  let zohalScore: number | null | undefined;
+  let zohalGradeDescription: string | null | undefined;
   let zohalShahkarMatched: boolean | null | undefined = row.shahkarMatched ?? undefined;
   if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
     const p = payload as Record<string, unknown>;
     if (typeof p.shahkarMatched === 'boolean') zohalShahkarMatched = p.shahkarMatched;
     zohalSummary = buildZohalCreditSummary(p);
+    const scoreInfo = extractCreditScoreInfo(p.credit);
+    zohalGrade = scoreInfo.grade;
+    zohalScore = scoreInfo.score;
+    zohalGradeDescription = scoreInfo.description;
   }
 
   return {
@@ -96,6 +104,9 @@ export function mapMembershipApplication(row: MembershipApplication) {
     zohalStatus: row.zohalStatus ?? undefined,
     zohalShahkarMatched,
     zohalSummary,
+    zohalGrade,
+    zohalScore,
+    zohalGradeDescription,
     zohalCheckedAt: row.zohalCheckedAt?.toISOString(),
     reviewedAt: row.reviewedAt?.toISOString(),
     reviewNote: row.reviewNote ?? undefined,
@@ -183,11 +194,18 @@ export function mapCommission(row: Commission) {
 export function mapFacilityRequest(row: FacilityRequest) {
   const payload = row.zohalPayload;
   let zohalSummary: string | undefined;
+  let zohalGrade: string | null | undefined;
+  let zohalScore: number | null | undefined;
+  let zohalGradeDescription: string | null | undefined;
   let zohalShahkarMatched: boolean | null | undefined;
   if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
     const p = payload as Record<string, unknown>;
     if (typeof p.shahkarMatched === 'boolean') zohalShahkarMatched = p.shahkarMatched;
     zohalSummary = buildZohalCreditSummary(p);
+    const scoreInfo = extractCreditScoreInfo(p.credit);
+    zohalGrade = scoreInfo.grade;
+    zohalScore = scoreInfo.score;
+    zohalGradeDescription = scoreInfo.description;
   }
 
   return {
@@ -201,6 +219,9 @@ export function mapFacilityRequest(row: FacilityRequest) {
     zohalStatus: row.zohalStatus ?? undefined,
     zohalShahkarMatched,
     zohalSummary,
+    zohalGrade,
+    zohalScore,
+    zohalGradeDescription,
     zohalCheckedAt: row.zohalCheckedAt?.toISOString(),
     createdAt: row.createdAt.toISOString(),
   };

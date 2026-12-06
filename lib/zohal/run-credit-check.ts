@@ -15,6 +15,7 @@ import {
   zohalNationalIdentity,
   zohalShahkar,
 } from '@/lib/zohal/client';
+import { extractCreditScoreInfo, formatCreditGradeLine } from '@/lib/zohal/credit-grade';
 
 export type ZohalCreditCheckInput = {
   nationalId: string;
@@ -42,25 +43,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value as Record<string, unknown>;
 }
 
-export function extractCreditScoreInfo(creditData: unknown): {
-  score: number | null;
-  risk: string | null;
-  description: string | null;
-} {
-  const root = asRecord(creditData);
-  if (!root) return { score: null, risk: null, description: null };
-  const body = asRecord(root.response_body) || root;
-  const data = asRecord(body.data) || body;
-  const result = asRecord(data.result) || data;
-  const scoreObj = asRecord(result.score);
-  if (!scoreObj) return { score: null, risk: null, description: null };
-  const score = Number(scoreObj.score);
-  return {
-    score: Number.isFinite(score) ? score : null,
-    risk: scoreObj.risk ? String(scoreObj.risk) : null,
-    description: scoreObj.description ? String(scoreObj.description) : null,
-  };
-}
+export { extractCreditScoreInfo, formatCreditGradeLine } from '@/lib/zohal/credit-grade';
 
 export function extractBouncedChequeCount(payload: Record<string, unknown>): number | null {
   const bounced = asRecord(payload.bouncedCheque);
@@ -122,14 +105,9 @@ export function buildZohalCreditSummary(payload: Record<string, unknown>): strin
   if (creditErr) {
     parts.push(`اعتبار: ${zohalErrorDetail(creditErr)}`);
   } else if (payload.credit) {
-    const scoreInfo = extractCreditScoreInfo(payload.credit);
-    if (scoreInfo.score != null) {
-      const risk = scoreInfo.risk ? ` / ریسک ${scoreInfo.risk}` : '';
-      const desc = scoreInfo.description ? ` — ${scoreInfo.description}` : '';
-      parts.push(`اعتبار: امتیاز ${scoreInfo.score.toLocaleString('fa-IR')}${risk}${desc}`);
-    } else {
-      parts.push('اعتبار: دریافت شد');
-    }
+    const gradeLine = formatCreditGradeLine(extractCreditScoreInfo(payload.credit));
+    if (gradeLine) parts.unshift(gradeLine);
+    else parts.push('اعتبار: دریافت شد');
   }
 
   return parts.join('\n') || '—';
@@ -175,25 +153,28 @@ export function zohalCreditStatusTone(
   return 'neutral';
 }
 
-export function zohalCreditCheckNotice(status?: string | null): string {
-  if (status === 'passed') return 'استعلام کامل شد — شاهکار، چک برگشتی و اعتبار بانکی دریافت شد.';
-  if (status === 'partial') {
-    return 'شاهکار انجام شد؛ بخش اعتبار یا چک ناقص است (جزئیات در ستون خلاصه).';
-  }
-  if (status === ZOHAL_CREDIT_DISABLED) {
-    return (
+export function zohalCreditCheckNotice(status?: string | null, creditPayload?: unknown): string {
+  let base = 'استعلام انجام شد.';
+  if (status === 'passed') {
+    base = 'استعلام کامل شد — شاهکار، چک برگشتی و اعتبار بانکی دریافت شد.';
+  } else if (status === 'partial') {
+    base = 'شاهکار انجام شد؛ بخش اعتبار یا چک ناقص است (جزئیات در ستون خلاصه).';
+  } else if (status === ZOHAL_CREDIT_DISABLED) {
+    base =
       'شاهکار انجام شد، ولی سرویس اعتبارسنجی در پنل زحل فعال نیست. ' +
       'تلاش مجدد نتیجه‌ای ندارد تا وقتی با پشتیبانی زحل تماس بگیرید. ' +
-      'در این حالت وام را می‌توانید دستی تأیید کنید.'
-    );
+      'در این حالت وام را می‌توانید دستی تأیید کنید.';
+  } else if (status === 'otp_pending') {
+    base = 'کد OTP اعتبارسنجی برای موبایل بیمار ارسال شد. کد را وارد کنید.';
+  } else if (status === 'failed') {
+    base = 'شاهکار: کد ملی با موبایل تطبیق ندارد.';
+  } else if (status === 'error') {
+    base = 'خطا در سرویس شاهکار — جزئیات در ستون خلاصه.';
+  } else if (status === 'skipped') {
+    base = 'زحل غیرفعال است — بررسی دستی لازم است.';
   }
-  if (status === 'otp_pending') {
-    return 'کد OTP اعتبارسنجی برای موبایل بیمار ارسال شد. کد را وارد کنید.';
-  }
-  if (status === 'failed') return 'شاهکار: کد ملی با موبایل تطبیق ندارد.';
-  if (status === 'error') return 'خطا در سرویس شاهکار — جزئیات در ستون خلاصه.';
-  if (status === 'skipped') return 'زحل غیرفعال است — بررسی دستی لازم است.';
-  return 'استعلام انجام شد.';
+  const gradeLine = formatCreditGradeLine(extractCreditScoreInfo(creditPayload));
+  return gradeLine ? `${base}\n${gradeLine}` : base;
 }
 
 function resolveZohalStatus(input: {

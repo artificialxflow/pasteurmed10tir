@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminBadge, AdminTable } from "@/components/admin/AdminTable";
+import { CreditGradeCell } from "@/components/admin/CreditGradeCell";
 import { FormSelect } from "@/components/ui/Card";
 import {
   deleteAdminCommerce,
@@ -28,6 +29,9 @@ type FacilityRequest = Record<string, unknown> & {
   status?: string;
   zohalStatus?: string;
   zohalSummary?: string;
+  zohalGrade?: string | null;
+  zohalScore?: number | null;
+  zohalGradeDescription?: string | null;
   zohalCheckedAt?: string;
   zohalShahkarMatched?: boolean | null;
 };
@@ -192,7 +196,17 @@ export default function AdminFacilitiesPage() {
         اعتبار بانکی با OTP زحل انجام می‌شود.
       </p>
       <AdminTable
-        headers={["نام", "موبایل", "کد ملی", "مبلغ", "زحل", "خلاصه استعلام", "وضعیت", "عملیات"]}
+        headers={[
+          "نام",
+          "موبایل",
+          "کد ملی",
+          "مبلغ",
+          "زحل",
+          "گرید اعتباری",
+          "خلاصه استعلام",
+          "وضعیت",
+          "عملیات",
+        ]}
         empty="درخواست تسهیلات تجهیزات ثبت نشده. (وام عضویت اینجا نیست — /admin/memberships)"
       >
         {items.map((r) => {
@@ -218,6 +232,14 @@ export default function AdminFacilitiesPage() {
               >
                 {zohalLabel(r)}
               </span>
+            </td>
+            <td className="px-4 py-3">
+              <CreditGradeCell
+                grade={r.zohalGrade}
+                score={r.zohalScore}
+                description={r.zohalGradeDescription}
+                status={r.zohalStatus}
+              />
             </td>
             <td className="max-w-xs px-4 py-3 text-xs leading-5 whitespace-pre-line text-slate-600">
               {r.zohalSummary || "—"}

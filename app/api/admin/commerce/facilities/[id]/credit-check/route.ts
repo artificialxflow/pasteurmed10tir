@@ -69,6 +69,9 @@ export async function POST(request: Request, context: RouteContext) {
     zohalStatus: result.zohalStatus,
     summary: result.summary,
     referenceId: result.referenceId,
-    notice: zohalCreditCheckNotice(result.zohalStatus),
+    notice: zohalCreditCheckNotice(
+      result.zohalStatus,
+      payloadRecord(result.zohalPayload)?.credit,
+    ),
   });
 }

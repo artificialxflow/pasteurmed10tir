@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminBadge, AdminTable } from "@/components/admin/AdminTable";
+import { CreditGradeCell } from "@/components/admin/CreditGradeCell";
 import { Button } from "@/components/ui/Button";
 import { Card, FormInput, FormLabel, FormSelect, FormTextarea } from "@/components/ui/Card";
 import { JalaliBirthDateField } from "@/components/ui/JalaliBirthDateField";
@@ -44,6 +45,9 @@ type Application = Record<string, unknown> & {
   status?: string;
   zohalStatus?: string;
   zohalSummary?: string;
+  zohalGrade?: string | null;
+  zohalScore?: number | null;
+  zohalGradeDescription?: string | null;
   zohalCheckedAt?: string;
   zohalShahkarMatched?: boolean | null;
   reviewNote?: string | null;
@@ -364,6 +368,7 @@ export default function AdminMembershipsPage() {
             "مبلغ وام",
             "طرح",
             "زحل",
+            "گرید اعتباری",
             "خلاصه",
             "وضعیت",
             "مدارک",
@@ -409,6 +414,14 @@ export default function AdminMembershipsPage() {
                 >
                   {zohalLabel(app)}
                 </span>
+              </td>
+              <td className="px-4 py-3">
+                <CreditGradeCell
+                  grade={app.zohalGrade}
+                  score={app.zohalScore}
+                  description={app.zohalGradeDescription}
+                  status={app.zohalStatus}
+                />
               </td>
               <td className="max-w-xs px-4 py-3 text-xs leading-5 whitespace-pre-line text-slate-600">
                 {app.zohalSummary || "—"}
