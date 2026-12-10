@@ -9,6 +9,7 @@ import {
   FormSelect,
   FormTextarea,
 } from "@/components/ui/Card";
+import { TomanAmountInput } from "@/components/ui/TomanAmountInput";
 import { LOGO_SRC } from "@/lib/brand";
 import { PASTEUR_DATA, type Membership } from "@/lib/data";
 import {
@@ -710,12 +711,10 @@ export function MembershipPage({ basePath }: { basePath: DentalBasePath }) {
           </div>
           <div>
             <FormLabel>مبلغ وام به تومان</FormLabel>
-            <FormInput
-              type="number"
+            <TomanAmountInput
               min={1000000}
-              step={1000000}
               value={loanAmount}
-              onChange={(e) => setLoanAmount(e.target.value)}
+              onChange={setLoanAmount}
             />
           </div>
           <div>

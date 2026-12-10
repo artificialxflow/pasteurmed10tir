@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { Card, FormInput, FormLabel } from "@/components/ui/Card";
+import { TomanAmountInput } from "@/components/ui/TomanAmountInput";
 import {
   createCreditActivationApi,
   getMyCreditActivationApi,
@@ -141,13 +142,11 @@ export function CreditActivationCard({
         <form onSubmit={onSubmit} className="grid gap-3">
           <div>
             <FormLabel>مبلغ درخواستی (تومان)</FormLabel>
-            <FormInput
-              type="number"
+            <TomanAmountInput
               min={1}
               max={available}
-              step={1}
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={setAmount}
               required
             />
             <p className="mt-1 text-[11px] leading-5 text-slate-500">

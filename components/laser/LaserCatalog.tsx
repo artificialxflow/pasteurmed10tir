@@ -54,7 +54,12 @@ function serviceAmount(service: LaserService): number {
 function formatServicePrice(service: LaserService): string {
   const amount = serviceAmount(service);
   if (amount > 0) return formatPrice(amount);
-  return service.price || "—";
+  if (service.price?.trim()) {
+    const parsed = parsePriceFromLabel(service.price);
+    if (parsed > 0) return formatPrice(parsed);
+    return service.price;
+  }
+  return "—";
 }
 
 export function LaserCatalog({ variant = "site" }: LaserCatalogProps) {
@@ -354,7 +359,11 @@ export function LaserCatalog({ variant = "site" }: LaserCatalogProps) {
                 </p>
               ) : null}
               <p className={cn("mt-2 font-extrabold text-purple-700", app && "mt-1 text-sm")}>
-                {amount > 0 ? `تعرفه: ${formatPrice(amount)}` : service.price || "تعرفه نامشخص"}
+                {amount > 0
+                  ? `تعرفه: ${formatPrice(amount)}`
+                  : formatServicePrice(service) === "—"
+                    ? "تعرفه نامشخص"
+                    : `تعرفه: ${formatServicePrice(service)}`}
               </p>
               {active ? (
                 <p className="mt-2 text-[0.7rem] font-bold text-purple-800">انتخاب‌شده ✓</p>

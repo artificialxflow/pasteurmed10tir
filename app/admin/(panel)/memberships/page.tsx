@@ -4,6 +4,7 @@ import { AdminBadge, AdminTable } from "@/components/admin/AdminTable";
 import { CreditGradeCell } from "@/components/admin/CreditGradeCell";
 import { Button } from "@/components/ui/Button";
 import { Card, FormInput, FormLabel, FormSelect, FormTextarea } from "@/components/ui/Card";
+import { DraftNumberInput } from "@/components/ui/DraftNumberInput";
 import { JalaliBirthDateField } from "@/components/ui/JalaliBirthDateField";
 import {
   deleteAdminCommerce,
@@ -620,7 +621,9 @@ export default function AdminMembershipsPage() {
               <td className="px-4 py-3">
                 {m.membershipDurationLabel || m.validityLabel || "—"}
               </td>
-              <td className="px-4 py-3">{(m.amount || 0).toLocaleString("fa-IR")}</td>
+              <td className="px-4 py-3">
+                {(m.amount || 0).toLocaleString("fa-IR")} تومان
+              </td>
               <td className="px-4 py-3 text-xs">
                 {m.walletCeiling != null
                   ? `${Number(m.walletCeiling).toLocaleString("fa-IR")} تومان`
@@ -663,17 +666,17 @@ export default function AdminMembershipsPage() {
               <div className="space-y-3">
                 <div>
                   <p className="mb-1 text-xs font-bold text-slate-500">حق عضویت (تومان)</p>
-                  <FormInput
-                    type="number"
+                  <DraftNumberInput
+                    currency
                     min={0}
+                    max={999_999_999_999}
                     value={plan.priceNum ?? 0}
-                    onChange={(e) => {
-                      const priceNum = Number(e.target.value);
+                    onCommit={(priceNum) =>
                       updatePlan(index, {
                         priceNum,
                         price: priceNum.toLocaleString("fa-IR"),
-                      });
-                    }}
+                      })
+                    }
                   />
                 </div>
                 <div>
@@ -688,13 +691,12 @@ export default function AdminMembershipsPage() {
                   <p className="mb-1 text-xs font-bold text-slate-500">
                     سقف مانده وام پس از پیش‌پرداخت (تومان)
                   </p>
-                  <FormInput
-                    type="number"
+                  <DraftNumberInput
+                    currency
                     min={0}
+                    max={999_999_999_999}
                     value={plan.loanLimit ?? 0}
-                    onChange={(e) =>
-                      updatePlan(index, { loanLimit: Number(e.target.value) })
-                    }
+                    onCommit={(loanLimit) => updatePlan(index, { loanLimit })}
                   />
                 </div>
                 <div>

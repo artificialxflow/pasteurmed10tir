@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { Card, FormInput, FormLabel, FormSelect } from "@/components/ui/Card";
+import { TomanAmountInput } from "@/components/ui/TomanAmountInput";
 import { DocumentUploadField } from "@/components/account/DocumentUploadField";
 import { MembershipPaySection } from "@/components/dental/MembershipPaySection";
 import {
@@ -287,13 +288,11 @@ export function LoanRequestCard({
         </div>
         <div>
           <FormLabel>مبلغ وام (تومان)</FormLabel>
-          <FormInput
-            type="number"
+          <TomanAmountInput
             min={1000000}
             max={loanPreview.limit || undefined}
-            step={1000000}
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            onChange={setAmount}
             required
           />
           <p className="mt-1 text-[11px] text-slate-500">

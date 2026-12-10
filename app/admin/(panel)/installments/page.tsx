@@ -4,6 +4,7 @@ import { AdminTable } from "@/components/admin/AdminTable";
 import { Button } from "@/components/ui/Button";
 import { FormInput } from "@/components/ui/Card";
 import { DraftNumberInput } from "@/components/ui/DraftNumberInput";
+import { TomanAmountInput } from "@/components/ui/TomanAmountInput";
 import {
   filterInstallmentPlansForReport,
   INSTALLMENT_REPORT_TABS,
@@ -305,6 +306,7 @@ export default function AdminInstallmentsPage() {
                       <p className="mb-2 text-xs font-bold text-slate-700">ویرایش مبلغ کل طرح</p>
                       <div className="flex flex-wrap items-end gap-2">
                         <DraftNumberInput
+                          currency
                           min={p.paidAmount}
                           max={2_000_000_000}
                           value={Number(editTotal || p.totalAmount)}
@@ -336,11 +338,10 @@ export default function AdminInstallmentsPage() {
                     <div>
                       <p className="mb-2 text-xs font-bold text-slate-700">افزودن قسط جدید</p>
                       <div className="flex flex-wrap items-end gap-2">
-                        <FormInput
-                          type="number"
+                        <TomanAmountInput
                           min={0}
                           value={newItemAmount}
-                          onChange={(e) => setNewItemAmount(e.target.value)}
+                          onChange={setNewItemAmount}
                           placeholder="مبلغ (اختیاری)"
                           className="w-28 text-xs"
                         />
@@ -481,6 +482,7 @@ export default function AdminInstallmentsPage() {
                           {item.status !== "paid" && item.remaining > 0 ? (
                             <>
                               <DraftNumberInput
+                                currency
                                 min={item.paidAmount || 0}
                                 max={500_000_000}
                                 value={item.amount}

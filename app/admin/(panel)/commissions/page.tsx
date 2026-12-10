@@ -6,6 +6,7 @@ import { fetchAdminCommerce, patchAdminCommerce } from "@/lib/commerce/client";
 import { confirmAction } from "@/lib/ui/confirm-action";
 import { commissionBasisLabel, commissionSourceTypeLabel } from "@/lib/commission";
 import { type Commission } from "@/lib/storage";
+import { formatPrice } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
 export default function AdminCommissionsPage() {
@@ -91,10 +92,10 @@ export default function AdminCommissionsPage() {
               {c.customerName}
               <div className="text-xs text-slate-500">{c.customerPhone}</div>
             </td>
-            <td className="px-4 py-3">{Number(c.amount || 0).toLocaleString("fa-IR")}</td>
+            <td className="px-4 py-3">{formatPrice(Number(c.amount || 0))}</td>
             <td className="px-4 py-3">{c.commissionRate}%</td>
             <td className="px-4 py-3 font-bold text-teal-700">
-              {Number(c.commissionAmount || 0).toLocaleString("fa-IR")}
+              {formatPrice(Number(c.commissionAmount || 0))}
             </td>
             <td className="px-4 py-3">
               <AdminBadge tone={c.status === "paid" ? "success" : "warn"}>

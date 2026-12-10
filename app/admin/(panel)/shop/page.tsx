@@ -765,6 +765,7 @@ export default function AdminShopPage() {
               required
             />
             <DraftNumberInput
+              currency
               min={0}
               max={999_999_999}
               value={draft.priceNum}

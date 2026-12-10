@@ -227,6 +227,7 @@ export default function AdminLaserServicesPage() {
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <DraftNumberInput
+            currency
             min={0}
             max={10_000_000}
             value={laserFee}
@@ -329,6 +330,7 @@ export default function AdminLaserServicesPage() {
             placeholder="برچسب نمایش مثل از ۳۵۰,۰۰۰ تومان"
           />
           <DraftNumberInput
+            currency
             min={0}
             max={100_000_000}
             value={priceNum}
@@ -403,6 +405,7 @@ export default function AdminLaserServicesPage() {
             </td>
             <td className="px-4 py-3">
               <DraftNumberInput
+                currency
                 min={0}
                 max={100_000_000}
                 className="text-xs"

@@ -4,6 +4,7 @@ import { AdminBadge, AdminTable } from "@/components/admin/AdminTable";
 import { Button } from "@/components/ui/Button";
 import { Card, FormInput, FormLabel } from "@/components/ui/Card";
 import { DraftNumberInput } from "@/components/ui/DraftNumberInput";
+import { TomanAmountInput } from "@/components/ui/TomanAmountInput";
 import { fetchAdmin, putAdmin } from "@/lib/content/client";
 import {
   DEFAULT_HOME_VISIT_TARIFFS,
@@ -35,6 +36,7 @@ function HomeVisitTariffInput({
   return (
     <div>
       <DraftNumberInput
+        currency
         min={0}
         max={100_000_000}
         value={value}
@@ -214,6 +216,7 @@ export default function AdminConsultationPricesPage() {
               <td className="px-4 py-3 font-mono text-xs">{type.id}</td>
               <td className="px-4 py-3">
                 <DraftNumberInput
+                  currency
                   min={0}
                   max={100_000_000}
                   value={Number(type.priceNum || 0)}
@@ -252,12 +255,7 @@ export default function AdminConsultationPricesPage() {
           </div>
           <div>
             <FormLabel>قیمت پایه (تومان)</FormLabel>
-            <FormInput
-              type="number"
-              min={0}
-              value={newPrice}
-              onChange={(e) => setNewPrice(e.target.value)}
-            />
+            <TomanAmountInput min={0} value={newPrice} onChange={setNewPrice} />
           </div>
         </div>
         <Button type="button" className="mt-4 text-sm" onClick={addType}>
@@ -290,6 +288,7 @@ export default function AdminConsultationPricesPage() {
                   {types.map((type) => (
                     <td key={type.id} className="px-4 py-3">
                       <DraftNumberInput
+                        currency
                         min={0}
                         max={100_000_000}
                         value={Number(tariffs.general?.[type.id] || 0)}
@@ -330,6 +329,7 @@ export default function AdminConsultationPricesPage() {
                     {types.map((type) => (
                       <td key={type.id} className="px-4 py-3">
                         <DraftNumberInput
+                          currency
                           min={0}
                           max={100_000_000}
                           value={Number(tariffs[String(specialty.id)]?.[type.id] || 0)}

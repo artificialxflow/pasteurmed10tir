@@ -121,6 +121,7 @@ export default function AdminWalletsPage() {
           <div>
             <FormLabel>سقف بیمار عادی (تومان)</FormLabel>
             <DraftNumberInput
+              currency
               min={0}
               max={999_999_999_999}
               value={settings.regularCap}
@@ -130,6 +131,7 @@ export default function AdminWalletsPage() {
           <div>
             <FormLabel>سقف VIP عضویت (تومان)</FormLabel>
             <DraftNumberInput
+              currency
               min={0}
               max={999_999_999_999}
               value={settings.membershipVipCap}
@@ -141,6 +143,7 @@ export default function AdminWalletsPage() {
           <div>
             <FormLabel>سقف VIP تجهیزات (تومان)</FormLabel>
             <DraftNumberInput
+              currency
               min={0}
               max={999_999_999_999}
               value={settings.shopVipCap}

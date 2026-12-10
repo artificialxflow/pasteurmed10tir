@@ -25,8 +25,12 @@ type NursingCatalogProps = {
 };
 
 function formatItemPrice(item: NursingItem): string {
-  if (item.price) return item.price;
-  return `${item.priceNum.toLocaleString("fa-IR")} تومان`;
+  const fromNum = item.priceNum && item.priceNum > 0 ? item.priceNum : 0;
+  const parsed =
+    fromNum > 0 ? fromNum : parsePriceFromLabel(item.price);
+  if (parsed > 0) return formatPrice(parsed);
+  if (item.price?.trim()) return item.price;
+  return "—";
 }
 
 function parsePriceFromLabel(raw?: string): number {

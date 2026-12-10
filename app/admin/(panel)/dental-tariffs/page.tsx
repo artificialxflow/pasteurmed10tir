@@ -275,6 +275,7 @@ export default function AdminDentalTariffsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <DraftNumberInput
+                        currency
                         className="text-xs"
                         min={0}
                         max={100_000_000}

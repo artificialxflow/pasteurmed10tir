@@ -17,6 +17,7 @@ import {
   zohalCreditStatusTone,
 } from "@/lib/zohal/run-credit-check";
 import { confirmAction } from "@/lib/ui/confirm-action";
+import { formatAmountFa, formatPrice, parseAmountToman } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
 type FacilityRequest = Record<string, unknown> & {
@@ -217,7 +218,14 @@ export default function AdminFacilitiesPage() {
             <td className="px-4 py-3">{String(r.name || "—")}</td>
             <td className="px-4 py-3 font-mono text-xs">{String(r.phone || "—")}</td>
             <td className="px-4 py-3 font-mono text-xs">{String(r.nationalId || "—")}</td>
-            <td className="px-4 py-3">{String(r.amount || "—")}</td>
+            <td className="px-4 py-3">
+              {r.amount != null && String(r.amount).trim() !== ""
+                ? (() => {
+                    const n = parseAmountToman(r.amount);
+                    return n > 0 ? formatPrice(n) : `${formatAmountFa(n)} تومان`;
+                  })()
+                : "—"}
+            </td>
             <td className="px-4 py-3 text-xs font-medium">
               <span
                 className={

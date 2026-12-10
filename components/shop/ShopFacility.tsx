@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { Card, FormInput, FormLabel, FormTextarea } from "@/components/ui/Card";
+import { TomanAmountInput } from "@/components/ui/TomanAmountInput";
 import { checkShopVipApi, createFacilityRequestApi } from "@/lib/commerce/client";
 import { PASTEUR_DATA } from "@/lib/data";
 import { ShopCart } from "@/lib/shop";
@@ -110,12 +111,11 @@ export function ShopFacility({ variant = "web" }: { variant?: ShopVariant }) {
       </div>
       <div>
         <FormLabel>مبلغ درخواستی (تومان)</FormLabel>
-        <FormInput
-          type="number"
+        <TomanAmountInput
           min={1000000}
           required
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={setAmount}
         />
       </div>
       <div>

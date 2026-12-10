@@ -1,6 +1,7 @@
 "use client";
 
 import { FormInput } from "@/components/ui/Card";
+import { formatAmountFa, normalizeDigits } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
 type DraftNumberInputProps = {
@@ -15,6 +16,8 @@ type DraftNumberInputProps = {
   placeholder?: string;
   /** Allow empty while focused; on blur empty reverts to previous value. */
   allowEmptyWhileEditing?: boolean;
+  /** Format as fa-IR toman amount (thousand separators); still commits plain number. */
+  currency?: boolean;
 };
 
 /** Controlled number field that stays editable after clear (no snap-to-0). */
@@ -28,13 +31,16 @@ export function DraftNumberInput({
   className,
   placeholder,
   allowEmptyWhileEditing = true,
+  currency = false,
 }: DraftNumberInputProps) {
   const [focused, setFocused] = useState(false);
-  const [text, setText] = useState(String(value));
+  const [text, setText] = useState(currency ? formatAmountFa(value) : String(value));
 
   useEffect(() => {
-    if (!focused) setText(String(value));
-  }, [value, focused]);
+    if (!focused) {
+      setText(currency ? formatAmountFa(value) : String(value));
+    }
+  }, [value, focused, currency]);
 
   function emitDraft(raw: string) {
     if (!onDraftChange) return;
@@ -47,6 +53,13 @@ export function DraftNumberInput({
     onDraftChange(Math.min(max, Math.max(min, n)));
   }
 
+  function formatCurrencyDigits(digits: string): string {
+    if (digits === "") return "";
+    const n = Number(digits);
+    if (!Number.isFinite(n)) return "";
+    return formatAmountFa(n);
+  }
+
   return (
     <FormInput
       type="text"
@@ -54,12 +67,19 @@ export function DraftNumberInput({
       disabled={disabled}
       className={className}
       placeholder={placeholder}
-      value={focused ? text : String(value)}
+      value={focused ? text : currency ? formatAmountFa(value) : String(value)}
       onFocus={() => {
         setFocused(true);
-        setText(String(value));
+        setText(currency ? formatAmountFa(value) : String(value));
       }}
       onChange={(e) => {
+        if (currency) {
+          const digits = normalizeDigits(e.target.value);
+          if (!allowEmptyWhileEditing && digits === "") return;
+          setText(formatCurrencyDigits(digits));
+          emitDraft(digits);
+          return;
+        }
         const raw = e.target.value.replace(/[^\d]/g, "");
         if (!allowEmptyWhileEditing && raw === "") return;
         setText(raw);
@@ -67,20 +87,21 @@ export function DraftNumberInput({
       }}
       onBlur={() => {
         setFocused(false);
-        if (text.trim() === "") {
-          setText(String(value));
+        const raw = currency ? normalizeDigits(text) : text.replace(/[^\d]/g, "");
+        if (raw.trim() === "") {
+          setText(currency ? formatAmountFa(value) : String(value));
           onDraftChange?.(value);
           return;
         }
-        const n = Number(text);
+        const n = Number(raw);
         if (!Number.isFinite(n)) {
-          setText(String(value));
+          setText(currency ? formatAmountFa(value) : String(value));
           onDraftChange?.(value);
           return;
         }
         const clamped = Math.min(max, Math.max(min, n));
         onCommit(clamped);
-        setText(String(clamped));
+        setText(currency ? formatAmountFa(clamped) : String(clamped));
         onDraftChange?.(clamped);
       }}
     />

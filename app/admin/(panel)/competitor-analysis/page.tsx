@@ -4,6 +4,7 @@ import { CompetitorClinicFormFields } from "@/components/admin/CompetitorClinicF
 import { AdminTable } from "@/components/admin/AdminTable";
 import { Button } from "@/components/ui/Button";
 import { Card, FormInput } from "@/components/ui/Card";
+import { TomanAmountInput } from "@/components/ui/TomanAmountInput";
 import {
   competitorFormFromApi,
   competitorFormToBody,
@@ -177,13 +178,11 @@ export default function AdminCompetitorAnalysisPage() {
                   {(detail.prices || []).map((p) => (
                     <div key={p.id} className="flex items-center gap-2 text-sm">
                       <span className="min-w-0 flex-1 truncate">{p.dentalTariffItem.title}</span>
-                      <FormInput
-                        type="number"
-                        inputMode="numeric"
+                      <TomanAmountInput
                         className="w-28"
-                        value={p.priceNum ?? ""}
-                        onChange={(e) => {
-                          const v = e.target.value === "" ? null : Number(e.target.value);
+                        value={p.priceNum == null ? "" : String(p.priceNum)}
+                        onChange={(digits) => {
+                          const v = digits === "" ? null : Number(digits);
                           setDetail((d) =>
                             d
                               ? {

@@ -220,6 +220,7 @@ export default function AdminBookingsPage() {
               مبلغ بیعانه (تومان)
             </label>
             <DraftNumberInput
+              currency
               min={0}
               max={10_000_000}
               value={reservationFee}
