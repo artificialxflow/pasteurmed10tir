@@ -58,7 +58,7 @@ function WarrantyArtLightbox({
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-sm overflow-hidden rounded-2xl bg-slate-100 shadow-2xl"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-2xl bg-slate-100 shadow-2xl"
         onClick={(e: MouseEvent) => e.stopPropagation()}
       >
         <div className="flex justify-center bg-white p-3">
@@ -97,7 +97,7 @@ function PendingWarrantyCard({
 
   return (
     <div
-      className={`mx-auto w-full max-w-[320px] overflow-hidden rounded-2xl border-2 border-dashed border-amber-300 bg-gradient-to-b from-amber-50 to-white shadow-md ${theme.border}`}
+      className={`mx-auto w-full max-w-[360px] overflow-hidden rounded-2xl border-2 border-dashed border-amber-300 bg-gradient-to-b from-amber-50 to-white shadow-md ${theme.border}`}
     >
       <div className="flex justify-center bg-white/90 px-2 pt-3 opacity-95">
         <WarrantyCardArtImage src={thumb} alt={title} compact className="grayscale-[0.15]" />
@@ -146,7 +146,7 @@ function WarrantyCard({
 
   return (
     <div
-      className={`mx-auto w-full max-w-[280px] overflow-hidden rounded-2xl border shadow-md ${theme.border} ${theme.bg}`}
+      className={`mx-auto w-full max-w-[360px] overflow-hidden rounded-2xl border shadow-md ${theme.border} ${theme.bg}`}
     >
       <button
         type="button"
