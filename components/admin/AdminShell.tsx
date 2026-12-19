@@ -8,6 +8,7 @@ import {
   type AdminPermission,
   type AdminSession,
 } from "@/lib/adminAccess";
+import { canAccessClinicPanel, resolveClinicPanelUrl } from "@/lib/clinic/panel-access";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -244,6 +245,8 @@ export function AdminShell({
   const [openGroupTitle, setOpenGroupTitle] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const heading = title || titleFromPath(pathname);
+  const clinicPanelUrl = resolveClinicPanelUrl();
+  const showClinicPanelLink = session ? canAccessClinicPanel(session.roleId) : false;
 
   const visibleGroups = useMemo(() => {
     const permissions = session?.permissions || [];
@@ -327,6 +330,16 @@ export function AdminShell({
           ))}
         </nav>
         <div className="border-t border-primary/10 p-4">
+          {showClinicPanelLink ? (
+            <a
+              href={clinicPanelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mb-2 block rounded-xl border border-primary/25 bg-primary-light/80 px-3 py-2 text-center text-xs font-bold text-primary-dark hover:bg-primary-light"
+            >
+              پنل کلینیک پاستور
+            </a>
+          ) : null}
           <Link
             href={ROUTES.web.home}
             className="mb-2 block rounded-xl px-3 py-2 text-center text-xs font-bold text-primary-dark hover:bg-primary-light"
@@ -360,6 +373,16 @@ export function AdminShell({
               >
                 منو
               </button>
+              {showClinicPanelLink ? (
+                <a
+                  href={clinicPanelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden rounded-full border border-primary/30 bg-primary-light px-3 py-1.5 text-xs font-bold text-primary-dark transition hover:bg-primary-light/80 sm:inline-flex"
+                >
+                  پنل کلینیک پاستور
+                </a>
+              ) : null}
               <span className="hidden rounded-full border border-primary/20 bg-primary-light px-3 py-1 text-xs font-bold text-primary-dark sm:inline-flex">
                 دسترسی بر اساس نقش
               </span>

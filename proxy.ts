@@ -1,6 +1,6 @@
 import {
-  ADMIN_SESSION_COOKIE,
   decodeSession,
+  resolveAdminSessionCookieName,
   type AdminSessionPayload,
 } from "@/lib/auth/session";
 import { type NextRequest, NextResponse } from "next/server";
@@ -21,7 +21,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/admin") && !pathname.startsWith("/admin/login");
 
   if (isAdminApp) {
-    const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
+    const token = request.cookies.get(resolveAdminSessionCookieName())?.value;
     const session = token
       ? decodeSession<AdminSessionPayload>(token)
       : null;
