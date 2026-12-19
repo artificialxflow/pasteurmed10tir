@@ -8,19 +8,17 @@ export const ADMIN_SESSION_COOKIE = 'pasteur_admin_session';
 const MAX_AGE = 60 * 60 * 24 * 14; // 14 days
 
 export function resolveAdminSessionCookieName(): string {
-  const fromEnv = process.env.ADMIN_SESSION_COOKIE?.trim();
-  return fromEnv || ADMIN_SESSION_COOKIE;
+  return process.env.ADMIN_SESSION_COOKIE || ADMIN_SESSION_COOKIE;
 }
 
 function sessionCookieBaseOptions(maxAge = MAX_AGE) {
-  const domain = process.env.COOKIE_DOMAIN?.trim();
   return {
     httpOnly: true,
     sameSite: 'lax' as const,
     secure: process.env.NODE_ENV === 'production',
     path: '/',
     maxAge,
-    ...(domain ? { domain } : {}),
+    domain: process.env.COOKIE_DOMAIN || undefined,
   };
 }
 

@@ -12,7 +12,7 @@
 | `ADMIN_SESSION_COOKIE` | نام کوکی نشست ادمین (پیش‌فرض: `pasteur_admin_session`). |
 | `COOKIE_DOMAIN` | دامنه کوکی برای SSO بین ساب‌دامین‌ها (مثال: `.pasteur.plus`). |
 | `INTERNAL_API_SECRET` | مقدار هدر `x-internal-secret` برای APIهای `/api/internal/clinic/*`. |
-| `NEXT_PUBLIC_CLINIC_URL` | مقصد لینک «پنل کلینیک پاستور» (پیش‌فرض: `https://clinic.pasteur.plus`). |
+| `NEXT_PUBLIC_CLINIC_URL` | مقصد لینک پنل کلینیک (پیش‌فرض: `https://clinics.pasteur.plus`). |
 | `CLINIC_PANEL_ROLE_IDS` | allowlist نقش‌های مجاز لینک (پیش‌فرض: `superadmin,ops,finance`). برای UI کلاینت در بیلد، در صورت نیاز `NEXT_PUBLIC_CLINIC_PANEL_ROLE_IDS` با همان مقدار تنظیم شود. |
 
 ---
